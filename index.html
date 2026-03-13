@@ -84,8 +84,8 @@
         const POWER_MULTIPLIER = 0.15;
         const FLOOR_Y = 500;
 
-        // Verifica se o utilizador já viu o tutorial alguma vez no navegador
-        let state = localStorage.getItem('tutorial_seen') ? 'START' : 'TUTORIAL'; 
+        // Mantém apenas UMA tela inicial
+        let state = 'START'; 
         let score = 0;
         let highScore = 0;
         let particles = [];
@@ -213,15 +213,13 @@
             }
         }
 
-        // Desenha a parte de trás do ziploc (para dar sensação de profundidade)
         function drawZiplocBack(c) {
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.15)'; // Plástico transparente
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.15)';
             ctx.fillRect(c.x, c.y, c.w, c.h);
         }
 
-        // Desenha a parte da frente do ziploc (paredes, fundo, zíper e reflexos)
         function drawZiplocFront(c) {
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.25)'; // Plástico transparente frente
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
             // Parede Esquerda
             ctx.fillRect(c.x, c.y, c.t, c.h);
             // Parede Direita
@@ -229,16 +227,16 @@
             // Fundo
             ctx.fillRect(c.x, c.y + c.h - c.t, c.w, c.t);
             
-            // Preenchimento central (camada extra para fechar o visual)
+            // Preenchimento central
             ctx.fillRect(c.x + c.t, c.y + 20, c.w - c.t*2, c.h - 20 - c.t);
 
-            // Zíper (trilho duplo azul e vermelho)
-            ctx.fillStyle = 'rgba(0, 100, 255, 0.8)'; // Linha azul
+            // Zíper
+            ctx.fillStyle = 'rgba(0, 100, 255, 0.8)'; // Azul
             ctx.fillRect(c.x - 2, c.y + 4, c.w + 4, 4);
-            ctx.fillStyle = 'rgba(255, 50, 50, 0.8)'; // Linha vermelha
+            ctx.fillStyle = 'rgba(255, 50, 50, 0.8)'; // Vermelha
             ctx.fillRect(c.x - 2, c.y + 10, c.w + 4, 4);
 
-            // Reflexos/amassados do plástico
+            // Reflexos
             ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
             ctx.fillRect(c.x + 15, c.y + 30, 4, 40);
             ctx.fillRect(c.x + c.w - 15, c.y + 45, 3, 25);
@@ -247,13 +245,10 @@
 
         function drawObstacles() {
             for(let obs of obstacles) {
-                // Corpo da madeira
                 ctx.fillStyle = '#8B4513';
                 ctx.fillRect(obs.x, obs.y, obs.w, obs.h);
-                // Textura clara no topo
                 ctx.fillStyle = '#A0522D';
                 ctx.fillRect(obs.x, obs.y, obs.w, 3);
-                // Textura escura na base
                 ctx.fillStyle = '#5C2E0B';
                 ctx.fillRect(obs.x, obs.y + obs.h - 3, obs.w, 3);
             }
@@ -262,88 +257,77 @@
         function drawBackground() {
             const time = Date.now() / 1000;
 
-            // Fundo escuro da balada
             ctx.fillStyle = "#0a0a14";
             ctx.fillRect(0, 0, canvas.width, FLOOR_Y);
 
-            // Luzes piscando e Lasers
             ctx.save();
             ctx.globalCompositeOperation = 'screen';
-            // Laser esquerdo
+            // Lasers
             ctx.fillStyle = `hsla(${(time * 150) % 360}, 100%, 50%, 0.3)`;
             ctx.beginPath();
             ctx.moveTo(canvas.width/2, 80);
             ctx.lineTo(canvas.width/2 - 400 - Math.sin(time * 2) * 300, FLOOR_Y);
             ctx.lineTo(canvas.width/2 - 100 - Math.sin(time * 2) * 300, FLOOR_Y);
             ctx.fill();
-            // Laser direito
+            
             ctx.fillStyle = `hsla(${((time * 150) + 180) % 360}, 100%, 50%, 0.3)`;
             ctx.beginPath();
             ctx.moveTo(canvas.width/2, 80);
             ctx.lineTo(canvas.width/2 + 100 + Math.sin(time * 2.5) * 300, FLOOR_Y);
             ctx.lineTo(canvas.width/2 + 400 + Math.sin(time * 2.5) * 300, FLOOR_Y);
             ctx.fill();
-            // Flash estroboscópico aleatório
+            
             if (Math.random() > 0.96) {
                 ctx.fillStyle = 'rgba(255, 255, 255, 0.15)';
                 ctx.fillRect(0, 0, canvas.width, FLOOR_Y);
             }
             ctx.restore();
 
-            // Globo / Luz central
             ctx.fillStyle = `hsl(${(time * 300) % 360}, 100%, 80%)`;
             ctx.beginPath();
             ctx.arc(canvas.width/2, 60, 20, 0, Math.PI*2);
             ctx.fill();
 
-            // DJ Booth e DJ
+            // DJ Booth
             let djY = 250;
             let djJump = Math.abs(Math.sin(time * 6)) * 15;
-            // Silhueta do DJ
             ctx.fillStyle = "#000"; 
-            ctx.fillRect(canvas.width/2 - 15, djY - 35 - djJump, 30, 30); // Cabeça
-            ctx.fillRect(canvas.width/2 - 30, djY - djJump, 60, 50); // Corpo
-            ctx.fillRect(canvas.width/2 - 50, djY - 20 - djJump - Math.sin(time*12)*15, 15, 35); // Braço E
-            ctx.fillRect(canvas.width/2 + 35, djY - 20 - djJump - Math.cos(time*12)*15, 15, 35); // Braço D
+            ctx.fillRect(canvas.width/2 - 15, djY - 35 - djJump, 30, 30); 
+            ctx.fillRect(canvas.width/2 - 30, djY - djJump, 60, 50); 
+            ctx.fillRect(canvas.width/2 - 50, djY - 20 - djJump - Math.sin(time*12)*15, 15, 35); 
+            ctx.fillRect(canvas.width/2 + 35, djY - 20 - djJump - Math.cos(time*12)*15, 15, 35); 
 
-            // Mesa do DJ
             ctx.fillStyle = "#111";
             ctx.fillRect(canvas.width/2 - 120, djY + 10, 240, 90);
-            // LED na mesa do DJ
             ctx.fillStyle = `hsl(${(time * 200) % 360}, 100%, 50%)`;
             ctx.fillRect(canvas.width/2 - 110, djY + 20, 220, 10);
-            // Texto BOMA piscando
+            
             let bomaColor = (Math.floor(time * 5) % 2 === 0) ? "#FF00FF" : "#00FFFF";
             drawText("BOMA", canvas.width/2, djY + 70, 36, bomaColor);
 
-            // Multidão Dançando
-            ctx.fillStyle = "#050508"; // Quase preto
+            // Multidão
+            ctx.fillStyle = "#050508";
             for(let i=0; i<crowd.length; i++) {
                 let c = crowd[i];
                 let bounce = Math.abs(Math.sin(time * 7 + c.offset)) * 18;
-                // Cabeça
                 ctx.beginPath();
                 ctx.arc(c.x + c.w/2, c.y - bounce - 10, c.w/2.5, 0, Math.PI*2);
                 ctx.fill();
-                // Corpo
                 ctx.fillRect(c.x, c.y - bounce, c.w, c.h);
             }
 
-            // Balcão do bar (primeiro plano) escurecido para combinar
+            // Balcão
             ctx.fillStyle = "#2a0845"; 
             ctx.fillRect(0, FLOOR_Y, canvas.width, canvas.height - FLOOR_Y);
-            
-            // Detalhes da borda do balcão
             ctx.fillStyle = "#160424";
             ctx.fillRect(0, FLOOR_Y, canvas.width, 10);
             
-            // Sombra sob o saquinho
+            // Sombras
             ctx.fillStyle = "rgba(0,0,0,0.6)";
             ctx.beginPath();
             ctx.ellipse(cup.x + cup.w/2, FLOOR_Y + 5, cup.w/2 + 10, 8, 0, 0, Math.PI*2);
             ctx.fill();
 
-            // Sombra do abacaxi se não estiver voando
             if (!pineapple.flying && state !== 'SCORED') {
                 ctx.beginPath();
                 ctx.ellipse(pineapple.x, FLOOR_Y + 5, 15, 5, 0, 0, Math.PI*2);
@@ -368,7 +352,7 @@
                 let p = particles[i];
                 p.x += p.vx;
                 p.y += p.vy;
-                p.vy += 0.2; // gravidade da particula
+                p.vy += 0.2;
                 p.life -= 0.03;
                 
                 if (p.life <= 0) {
@@ -394,18 +378,15 @@
             pineapple.vy = 0;
             pineapple.flying = false;
             
-            // Move o copo para uma posição base aleatória
             cup.x = 450 + Math.random() * 200; 
 
-            // --- PROGRESSÃO DE DIFICULDADE ---
-            // 1. Vento (a partir de 2 pontos)
+            // DIFICULDADE
             if (score >= 2) {
                 wind = (Math.random() - 0.5) * 0.12 * Math.min(score, 10);
             } else {
                 wind = 0;
             }
 
-            // 2. Obstáculos flutuantes (a partir de 4 pontos)
             obstacles = [];
             if (score >= 4) {
                 let numObs = Math.min(3, Math.floor((score - 2) / 2));
@@ -419,7 +400,6 @@
                 }
             }
 
-            // 3. Ziploc móvel (a partir de 7 pontos)
             if (score >= 7) {
                 cupSpeed = (Math.random() > 0.5 ? 1 : -1) * (1 + Math.min(score - 7, 5) * 0.4);
             } else {
@@ -445,7 +425,6 @@
             };
         }
 
-        // Tratamento de colisão de caixas delimitadoras (AABB)
         function checkCollision() {
             if (!pineapple.flying) return;
 
@@ -454,41 +433,37 @@
             let hw = pineapple.w / 2;
             let hh = pineapple.h / 2;
 
-            // Paredes do copo para colisão
             const walls = [
-                {x: cup.x, y: cup.y, w: cup.t, h: cup.h}, // Esquerda
-                {x: cup.x + cup.w - cup.t, y: cup.y, w: cup.t, h: cup.h}, // Direita
-                {x: cup.x, y: cup.y + cup.h - cup.t, w: cup.w, h: cup.t} // Fundo
+                {x: cup.x, y: cup.y, w: cup.t, h: cup.h}, 
+                {x: cup.x + cup.w - cup.t, y: cup.y, w: cup.t, h: cup.h}, 
+                {x: cup.x, y: cup.y + cup.h - cup.t, w: cup.w, h: cup.t} 
             ];
 
-            // Adiciona obstáculos como paredes sólidas
             for (let obs of obstacles) {
                 walls.push(obs);
             }
 
             let hitWall = false;
 
-            // Checa X (Movimento Horizontal)
             pineapple.x += pineapple.vx;
             for (let w of walls) {
                 if (pineapple.x + hw > w.x && pineapple.x - hw < w.x + w.w &&
                     pineapple.y + hh > w.y && pineapple.y - hh < w.y + w.h) {
                     
-                    pineapple.x -= pineapple.vx; // Desfaz movimento
-                    pineapple.vx *= -0.6; // Quica e perde energia
+                    pineapple.x -= pineapple.vx;
+                    pineapple.vx *= -0.6;
                     hitWall = true;
                 }
             }
 
-            // Checa Y (Movimento Vertical)
             pineapple.y += pineapple.vy;
             for (let w of walls) {
                 if (pineapple.x + hw > w.x && pineapple.x - hw < w.x + w.w &&
                     pineapple.y + hh > w.y && pineapple.y - hh < w.y + w.h) {
                     
-                    pineapple.y -= pineapple.vy; // Desfaz movimento
-                    pineapple.vy *= -0.5; // Quica
-                    pineapple.vx *= 0.8; // Fricção
+                    pineapple.y -= pineapple.vy;
+                    pineapple.vy *= -0.5;
+                    pineapple.vx *= 0.8; 
                     if (Math.abs(pineapple.vy) < 1) pineapple.vy = 0;
                     hitWall = true;
                 }
@@ -499,11 +474,10 @@
                 createParticles(pineapple.x, pineapple.y + hh, 'white');
             }
 
-            // Colisão com o chão da mesa
             if (pineapple.y + hh > FLOOR_Y) {
                 pineapple.y = FLOOR_Y - hh;
                 pineapple.vy *= -0.4;
-                pineapple.vx *= 0.7; // Fricção da mesa
+                pineapple.vx *= 0.7; 
                 
                 if (Math.abs(pineapple.vy) > 2) {
                     playSound('hit');
@@ -516,38 +490,38 @@
         function checkGameState() {
             if (!pineapple.flying) return;
 
-            // Se parou de se mover significativamente
-            if (Math.abs(pineapple.vx) < 0.2 && Math.abs(pineapple.vy) < 0.2) {
+            // 1. Checa se marcou ponto ASSIM QUE ENTRAR (Evita bugar com o copo se movendo)
+            if (pineapple.x > cup.x + cup.t && pineapple.x < cup.x + cup.w - cup.t &&
+                pineapple.y > cup.y + cup.h/2) {
                 
-                // Checa se está DENTRO do copo
-                if (pineapple.x > cup.x + cup.t && pineapple.x < cup.x + cup.w - cup.t &&
-                    pineapple.y > cup.y + cup.h/2) {
-                    
-                    if (state !== 'SCORED') {
-                        state = 'SCORED';
-                        pineapple.flying = false; // Trava a física
-                        score++;
-                        if (score > highScore) highScore = score;
-                        playSound('score');
-                        createParticles(pineapple.x, pineapple.y, '#FFD700');
-                        createParticles(pineapple.x, pineapple.y, '#32CD32');
-                        setTimeout(() => resetRound(false), 2000);
-                    }
-                } 
-                // Se parou fora do copo ou caiu no chão fora
-                else if (state === 'PLAYING') {
+                if (state !== 'SCORED') {
+                    state = 'SCORED';
+                    pineapple.flying = false; // Trava a física imediatamente
+                    score++;
+                    if (score > highScore) highScore = score;
+                    playSound('score');
+                    createParticles(pineapple.x, pineapple.y, '#FFD700');
+                    createParticles(pineapple.x, pineapple.y, '#32CD32');
+                    setTimeout(() => resetRound(false), 2000);
+                }
+                return; // Sai da função para evitar processamento abaixo
+            } 
+
+            // 2. Se parou de se mover significativamente (fora do copo)
+            if (Math.abs(pineapple.vx) < 0.2 && Math.abs(pineapple.vy) < 0.2) {
+                if (state === 'PLAYING') {
                     state = 'MISS';
-                    pineapple.flying = false; // Trava a física
+                    pineapple.flying = false;
                     playSound('miss');
                     setTimeout(() => resetRound(true), 2000);
                 }
             }
 
-            // Se saiu muito da tela (errou feio)
+            // 3. Se saiu muito da tela (errou feio)
             if (pineapple.x > canvas.width + 100 || pineapple.x < -100) {
                 if (state === 'PLAYING') {
                     state = 'MISS';
-                    pineapple.flying = false; // Trava a física
+                    pineapple.flying = false;
                     playSound('miss');
                     setTimeout(() => resetRound(true), 2000);
                 }
@@ -555,14 +529,12 @@
         }
 
         function update() {
-            // Movimento do alvo (Ziploc)
             if (cupSpeed !== 0 && state !== 'START') {
                 cup.x += cupSpeed;
                 if (cup.x < 350 || cup.x + cup.w > canvas.width - 20) {
-                    cupSpeed *= -1; // Bate nas bordas virtuais e volta
+                    cupSpeed *= -1; 
                 }
                 
-                // Se o abacaxi está DENTRO do saco em movimento, ele acompanha
                 if (state === 'SCORED') {
                     pineapple.x += cupSpeed;
                 }
@@ -570,7 +542,7 @@
 
             if (pineapple.flying) {
                 pineapple.vy += GRAVITY;
-                pineapple.vx += wind; // Aplica o vento horizontal
+                pineapple.vx += wind; 
                 checkCollision();
                 checkGameState();
             }
@@ -585,7 +557,6 @@
             drawBackground();
             drawObstacles();
 
-            // Trajetória tracejada de mira
             if (drag.active && state === 'PLAYING') {
                 let pvx = (drag.startX - drag.curX) * POWER_MULTIPLIER;
                 let pvy = (drag.startY - drag.curY) * POWER_MULTIPLIER;
@@ -596,13 +567,13 @@
                 for(let i=0; i<60; i++) {
                     px += pvx;
                     py += pvy;
-                    pvx += wind; // Simula a força do vento na mira
+                    pvx += wind; 
                     pvy += GRAVITY;
                     
-                    if (i % 4 === 0) { // Desenha pontos a cada 4 frames projetados
+                    if (i % 4 === 0) { 
                         ctx.fillRect(px - 2, py - 2, 4, 4);
                     }
-                    if (py > FLOOR_Y) break; // Para de desenhar se bateu no chão
+                    if (py > FLOOR_Y) break; 
                 }
             }
 
@@ -611,66 +582,75 @@
             drawZiplocFront(cup);
             drawParticles();
 
-            // Interface do Usuário (UI)
             drawText(`PONTOS: ${score}`, 20, 40, 20, "white", "left");
 
-            // --- SISTEMA DE OLHOS (PUPILAS DILATANDO) ---
-            let eyeY = 75;
-            let eyeLx = 45;
-            let eyeRx = 75;
-            let scleraR = 12;
+            // --- SISTEMA DE OLHOS (MAIORES E MAIS REALISTAS) ---
+            let eyeY = 85;
+            let eyeLx = 50;
+            let eyeRx = 110;
 
-            // Esclera (fundo branco)
-            ctx.fillStyle = "white";
-            ctx.beginPath(); ctx.arc(eyeLx, eyeY, scleraR, 0, Math.PI*2); ctx.fill();
-            ctx.beginPath(); ctx.arc(eyeRx, eyeY, scleraR, 0, Math.PI*2); ctx.fill();
+            function drawEye(ex, ey) {
+                ctx.save();
+                ctx.translate(ex, ey);
 
-            // Contorno dos olhos
-            ctx.strokeStyle = "black";
-            ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.arc(eyeLx, eyeY, scleraR, 0, Math.PI*2); ctx.stroke();
-            ctx.beginPath(); ctx.arc(eyeRx, eyeY, scleraR, 0, Math.PI*2); ctx.stroke();
+                // Formato de amêndoa (olho de verdade)
+                let eyeW = 24; // Largura do centro até a ponta (Total = 48)
+                let eyeH = 14; // Altura do centro até o topo (Total = 28)
 
-            // Pupilas (crescem de acordo com score % 10)
-            // Ao chegar em múltiplos de 10 (ex: 10, 20), a operação zera a pupila novamente
-            let pupilR = 2 + (score % 10); 
-            
-            ctx.fillStyle = "black";
-            ctx.beginPath(); ctx.arc(eyeLx, eyeY, pupilR, 0, Math.PI*2); ctx.fill();
-            ctx.beginPath(); ctx.arc(eyeRx, eyeY, pupilR, 0, Math.PI*2); ctx.fill();
+                // Desenho da curva do olho
+                ctx.beginPath();
+                ctx.moveTo(-eyeW, 0);
+                ctx.quadraticCurveTo(0, -eyeH * 1.2, eyeW, 0); // Pálpebra superior
+                ctx.quadraticCurveTo(0, eyeH, -eyeW, 0);       // Pálpebra inferior
+                
+                // Esclera (parte branca)
+                ctx.fillStyle = "white";
+                ctx.fill();
+                ctx.lineWidth = 3;
+                ctx.strokeStyle = "black";
+                ctx.stroke();
+
+                // Usamos o clip para que a íris não desenhe fora do olho
+                ctx.clip();
+
+                // Íris
+                ctx.fillStyle = "#8B4513"; // Cor castanha
+                ctx.beginPath();
+                ctx.arc(0, 0, 12, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Pupila (cresce com o score)
+                let pupilR = 3 + (score % 10); 
+                if (pupilR > 9) pupilR = 9; // Limite máximo para não cobrir a íris
+                
+                ctx.fillStyle = "black";
+                ctx.beginPath(); 
+                ctx.arc(0, 0, pupilR, 0, Math.PI * 2); 
+                ctx.fill();
+
+                // Brilho do olho (catchlight - dá o aspecto de vida)
+                ctx.fillStyle = "white";
+                ctx.beginPath();
+                ctx.arc(3, -4, 2.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.restore();
+            }
+
+            drawEye(eyeLx, eyeY);
+            drawEye(eyeRx, eyeY);
             // ----------------------------------------------
 
             drawText(`RECORDE: ${highScore}`, canvas.width - 20, 40, 20, "#FFD700", "right");
 
-            // Indicador de Vento na UI
-            if (Math.abs(wind) > 0.01 && state !== 'START' && state !== 'TUTORIAL') {
+            if (Math.abs(wind) > 0.01 && state !== 'START') {
                 let windDir = wind > 0 ? ">>>" : "<<<";
                 let windStr = Math.abs(wind) > 0.25 ? "FORTE" : "FRACO";
                 let color = Math.abs(wind) > 0.25 ? "#ff5555" : "#87CEEB";
                 drawText(`VENTO ${windStr} ${windDir}`, canvas.width/2, 40, 14, color);
             }
 
-            if (state === 'TUTORIAL') {
-                ctx.fillStyle = "rgba(0,0,0,0.85)";
-                ctx.fillRect(0,0,canvas.width,canvas.height);
-                
-                drawText("COMO JOGAR", canvas.width/2, 120, 36, "#32CD32");
-                
-                drawText("- Arraste na tela para tras", 100, 220, 16, "white", "left");
-                drawText("  (como um estilingue) para", 100, 250, 16, "white", "left");
-                drawText("  mirar e depois solte.", 100, 280, 16, "white", "left");
-                
-                drawText("- O VENTO afeta a mira e muda", 100, 350, 16, "white", "left");
-                drawText("  de direcao a cada acerto.", 100, 380, 16, "white", "left");
-
-                drawText("- Desvie dos OBSTACULOS!", 100, 450, 16, "#FFD700", "left");
-
-                // Texto piscando no fundo
-                if (Math.floor(Date.now() / 500) % 2 === 0) {
-                    drawText("TOQUE PARA CONTINUAR", canvas.width/2, 530, 18, "#00FFFF", "center");
-                }
-            }
-            else if (state === 'START') {
+            if (state === 'START') {
                 ctx.fillStyle = "rgba(0,0,0,0.6)";
                 ctx.fillRect(0,0,canvas.width,canvas.height);
                 drawText("ABACAXI NO ZIPLOC", canvas.width/2, canvas.height/2 - 40, 32, "#32CD32");
@@ -700,14 +680,7 @@
         function handleStart(evt) {
             evt.preventDefault();
             
-            if (state === 'TUTORIAL') {
-                localStorage.setItem('tutorial_seen', 'true');
-                state = 'START';
-                return;
-            }
-
             if (state === 'START') {
-                // Inicia contexto de áudio na primeira interação do usuário
                 if (!audioCtx) audioCtx = new AudioContext();
                 if (audioCtx.state === 'suspended') audioCtx.resume();
                 resetRound(true);
@@ -738,14 +711,11 @@
             if (drag.active) {
                 drag.active = false;
                 
-                // Calcula vetor de força invertido (estilingue)
                 let dx = drag.startX - drag.curX;
                 let dy = drag.startY - drag.curY;
                 
-                // Limita para que o usuário não jogue para trás (opcional, mas bom pra gameplay)
                 if (dx < 0) dx = 0;
 
-                // Lança apenas se arrastou um pouco
                 if (Math.abs(dx) > 10 || Math.abs(dy) > 10) {
                     pineapple.vx = dx * POWER_MULTIPLIER;
                     pineapple.vy = dy * POWER_MULTIPLIER;
@@ -755,17 +725,14 @@
             }
         }
 
-        // Eventos de Mouse
         canvas.addEventListener('mousedown', handleStart);
         window.addEventListener('mousemove', handleMove);
         window.addEventListener('mouseup', handleEnd);
 
-        // Eventos de Touch
         canvas.addEventListener('touchstart', handleStart, {passive: false});
         window.addEventListener('touchmove', handleMove, {passive: false});
         window.addEventListener('touchend', handleEnd, {passive: false});
 
-        // Inicia
         gameLoop();
     </script>
 </body>
